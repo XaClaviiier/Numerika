@@ -66,9 +66,28 @@ function spl3(gs,v){
     (gs?'Pakai x baru saat mencari y, lalu pakai x dan y baru saat mencari z.':'Gunakan x, y, z dari baris sebelumnya untuk ketiga pembaruan.')+' Masukkan hasil ke ketiga persamaan awal. Residu terbesar menunjukkan seberapa jauh persamaan yang paling meleset.',
     ['k','x','y','z','Maks |residu|'],rows,a,{x:'A',y:'B',y2:'C',from:2,to:12,kind:'iter'},'Week 6–7 · Workbook Jacobi–Gauss');
 }
+
+function splEa(gs){
+  const rows=[[0,0,0,0]],a={};
+  for(let r=3;r<=10;r++){
+    rows.push([r-2]);const p=r-1,u=gs?r:p;
+    a['B'+r]='=(-1+2*C'+p+'-3*D'+p+')/5';a['C'+r]='=(2+3*B'+u+'-D'+p+')/9';a['D'+r]='=(3-2*B'+u+'+C'+u+')/(-7)';
+    for(const [c,v] of [['E','B'],['F','C'],['G','D']])a[c+r]='=ABS(('+v+r+'-'+v+p+')/'+v+r+'*100)';
+    a['H'+r]='=MAX(E'+r+':G'+r+')';
+  }
+  rows.push([],['es (%)',0.0005]);
+  const l=uts(gs?'gs-ea':'jacobi-ea',(gs?'Gauss–Seidel':'Jacobi')+' dengan galat relatif','6–7',
+    'Selesaikan 5x₁−2x₂+3x₃=−1, −3x₁+9x₂+x₃=2, dan 2x₁−x₂−7x₃=3 dari (0,0,0). Hitung galat relatif ea (%) tiap variabel dan nilai maksimumnya. Berhenti saat maks ea kurang dari es=0,0005% (lima angka signifikan).',
+    (gs?'Pakai x₁ baru saat menghitung x₂, lalu x₁ dan x₂ baru saat menghitung x₃. ':'Semua variabel baru dihitung dari baris sebelumnya. ')+'Galat relatif ea=|(baru−lama)/baru|×100%. Batas es=0,5×10^(2−n)% menjamin n angka signifikan.',
+    ['k','x₁','x₂','x₃','ea x₁ (%)','ea x₂ (%)','ea x₃ (%)','Maks ea (%)'],rows,a,{x:'A',y:'B',y2:'C',from:2,to:10,kind:'iter'},'Week 6–7 · File latihan SPL, Angelina.xlsx');
+  l.studyLike=gs?'gs':'jacobi';l.studyRefs='B3 C3 D3 E3 H3';
+  l.variant=(orig,v)=>{const k=[[0,0,0],[1,1,1],[.5,-.5,0]][v],o={...orig,base:{...orig.base}};o.base.B2=k[0];o.base.C2=k[1];o.base.D2=k[2];o.task=o.task.replace('(0,0,0)','('+k.join(',')+')');o.source+=' · Variasi latihan';return o;};
+  return l;
+}
 function termOf(l){return parseInt(l.week,10)<=7?'UTS':'UAS';}
 function practiceSet(original,v){
   if(!v)return original;
+  if(original.variant)return original.variant(original,v);
   if(original.week===1)return foundations(v).find(l=>l.id===original.id);
   if(original.id==='review5')return reviewRoot(v);
   if(['gs3','jacobi3'].includes(original.id))return spl3(original.id==='gs3',v);
@@ -114,7 +133,7 @@ function practiceSet(original,v){
   }
   l.source+=' · Variasi latihan';return l;
 }
-lessons.push(...foundations(0),reviewRoot(0),spl3(false,0),spl3(true,0));
+lessons.push(...foundations(0),reviewRoot(0),spl3(false,0),spl3(true,0),splEa(false),splEa(true));
 for(const l of lessons.filter(l=>l.group==='Akar persamaan')){
   l.source='Week '+l.week+' · Latihan dasar dari '+({2:'slide biseksi',3:'slide regula falsi dan secant',4:'slide titik tetap dan Newton–Raphson'})[l.week];
 }

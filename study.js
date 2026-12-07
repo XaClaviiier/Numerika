@@ -26,8 +26,10 @@ const studyNotes={
   mixed:['Lihat perubahan jarak antartitik di x=7.','Di mana integral perlu dibagi sebelum memakai rumus komposit?','Di x=7','Di x=13','Langkah berubah dari 1 menjadi 2 setelah x=7. Hitung tiap bagian menggunakan lebarnya sendiri.','B17 C17 B18 C19 C20']
 };
 function noteFor(id){
-  const tes6={'greg-tes6-maju':'greg-forward','greg-tes6-mundur':'greg-back','lag-tes6':'lag'};
-  if(tes6[id]){const n=[...studyNotes[tes6[id]]];n[5]=id==='lag-tes6'?'C2 D2 D6 B9':'C2 D2 B9 B10 B11'.replace(/./g,c=>c);if(id==='greg-tes6-mundur')n[5]='C3 D4 B9 B10 B11';return n;}
+  const lesson=typeof lessons!=='undefined'&&lessons.find(x=>x.id===id);
+  if(lesson&&lesson.studyLike&&studyNotes[lesson.studyLike]){const n=[...studyNotes[lesson.studyLike]];n[5]=lesson.studyRefs;return n;}
+  const g=/^greg-.+-(maju|mundur)$/.exec(id);
+  if(g){const n=[...studyNotes[g[1]==='maju'?'greg-forward':'greg-back']];return n;}
   if(id==='gs3'||id==='jacobi3'){const n=[...studyNotes[id.slice(0,-1)]];n[5]='B3 C3 D3 E3';return n;}
   return studyNotes[id]||studyNotes.derivative;
 }
@@ -35,6 +37,15 @@ function studyElement(tag,text,cls){
   const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;
 }
 function studyButton(text,action,cls='btn'){const b=studyElement('button',text,cls);b.onclick=action;return b;}
+function renderGuide(g){
+  const box=studyElement('section',undefined,'guide');
+  box.append(studyElement('h3','Langkah perhitungan · '+g.title),studyElement('p',g.when));
+  const ol=studyElement('ol',undefined,'guideSteps');for(const x of g.steps)ol.append(studyElement('li',x));box.append(ol);
+  box.append(studyElement('h3','Contoh dengan angka'));
+  const ex=studyElement('div',undefined,'guideExample');g.example.forEach((x,i)=>{const row=studyElement('p',x);if(g.example.length>1)row.dataset.n=i+1;ex.append(row);});box.append(ex);
+  if(g.pitfalls&&g.pitfalls.length){box.append(studyElement('h3','Hati-hati'));const ul=studyElement('ul');for(const x of g.pitfalls)ul.append(studyElement('li',x));box.append(ul);}
+  return box;
+}
 function updateStudy(){
   const note=noteFor(lesson.id),practicing=stage==='practice',example=stage==='example';
   const panel=$('studyPanel');panel.replaceChildren();panel.hidden=practicing;
@@ -47,6 +58,7 @@ function updateStudy(){
   const {from,to}=lesson.plot;
   $('inspect').min=from;$('inspect').max=to;$('inspect').value=inspectRow;
   if(!example){
+    const guide=typeof guideFor==='function'&&guideFor(lesson);if(guide)panel.append(renderGuide(guide));
     panel.append(studyElement('h2',note[0]),studyElement('p',note[1]));
     const choices=studyElement('div',undefined,'choices'),explain=studyElement('p','');explain.setAttribute('role','status');
     const order=(lesson.id.length+setIndex)%2?[2,3]:[3,2];

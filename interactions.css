@@ -114,3 +114,17 @@ td.blocked { outline: 2px dashed #d64545; outline-offset: -2px; background: #fff
 .fillHandle:hover, .fillHandle.drag { transform: scale(1.35); }
 .fillHandle[hidden], .fillTip[hidden] { display: none; }
 .fillTip { position: absolute; z-index: 4; pointer-events: none; max-width: 260px; padding: 4px 8px; border-radius: 6px; background: #241d45; color: #fff; font: 12px Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 18px #0003; }
+
+/* Panduan langkah demi langkah */
+.guide { margin: 0 0 18px; padding: 16px 18px; background: #f7f4ff; border: 1px solid #ddd5f7; border-radius: 12px; }
+.guide h3 { margin: 14px 0 6px; font-size: 14px; color: #3d2f8f; }
+.guide h3:first-child { margin-top: 0; font-size: 15px; }
+.guide p, .guide li { color: #43465a; line-height: 1.65; font-size: 14px; }
+.guideSteps { margin: 0; padding-left: 22px; }
+.guideSteps li { margin: 4px 0; padding-left: 4px; }
+.guideSteps li::marker { color: var(--indigo); font-weight: 600; }
+.guideExample { display: grid; gap: 6px; }
+.guideExample p { position: relative; margin: 0; padding: 8px 10px 8px 34px; background: #fff; border: 1px solid #e6e0f8; border-radius: 8px; }
+.guideExample p[data-n]::before { content: attr(data-n); position: absolute; left: 9px; top: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--indigo); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.guide ul { margin: 0; padding-left: 20px; }
+.guide li::marker { color: #c25a5a; }
