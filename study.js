@@ -26,6 +26,8 @@ const studyNotes={
   mixed:['Lihat perubahan jarak antartitik di x=7.','Di mana integral perlu dibagi sebelum memakai rumus komposit?','Di x=7','Di x=13','Langkah berubah dari 1 menjadi 2 setelah x=7. Hitung tiap bagian menggunakan lebarnya sendiri.','B17 C17 B18 C19 C20']
 };
 function noteFor(id){
+  const tes6={'greg-tes6-maju':'greg-forward','greg-tes6-mundur':'greg-back','lag-tes6':'lag'};
+  if(tes6[id]){const n=[...studyNotes[tes6[id]]];n[5]=id==='lag-tes6'?'C2 D2 D6 B9':'C2 D2 B9 B10 B11'.replace(/./g,c=>c);if(id==='greg-tes6-mundur')n[5]='C3 D4 B9 B10 B11';return n;}
   if(id==='gs3'||id==='jacobi3'){const n=[...studyNotes[id.slice(0,-1)]];n[5]='B3 C3 D3 E3';return n;}
   return studyNotes[id]||studyNotes.derivative;
 }

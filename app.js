@@ -98,7 +98,7 @@ function render(){
 }
 function syncSelection(){
   $('grid').querySelector('.selected')?.classList.remove('selected');$('grid').querySelector('[data-ref="'+addr+'"]')?.classList.add('selected');
-  $('address').textContent=addr;$('formula').value=formOriginal=String(data[addr]??'');coach();
+  $('address').textContent=addr;$('formula').value=formOriginal=String(data[addr]??'');coach();window.fillSync&&fillSync();
 }
 function select(id,focus=true){if(!id)return;commit();addr=id;syncSelection();if(focus)$('grid').focus({preventScroll:true});}
 function move(dx,dy){

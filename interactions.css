@@ -104,3 +104,13 @@ html, .gridScroll, #sidebar, dialog { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html, .gridScroll, #sidebar, dialog { scroll-behavior: auto; }
 }
+
+/* Seleksi rentang dan fill handle */
+.gridScroll { position: relative; }
+td.inrange { background: #e4dcff; }
+td.fillprev { outline: 2px dashed var(--indigo); outline-offset: -2px; background: #f1ecff; color: #5a3fd0; font: italic 12px Consolas, monospace; }
+td.blocked { outline: 2px dashed #d64545; outline-offset: -2px; background: #fff0ef; }
+.fillHandle { position: absolute; z-index: 3; width: 10px; height: 10px; background: var(--indigo); border: 2px solid #fff; border-radius: 2px; cursor: crosshair; touch-action: none; box-sizing: content-box; transition: transform 120ms var(--ease-out); }
+.fillHandle:hover, .fillHandle.drag { transform: scale(1.35); }
+.fillHandle[hidden], .fillTip[hidden] { display: none; }
+.fillTip { position: absolute; z-index: 4; pointer-events: none; max-width: 260px; padding: 4px 8px; border-radius: 6px; background: #241d45; color: #fff; font: 12px Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 18px #0003; }

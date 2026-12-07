@@ -11,6 +11,8 @@ Saat mahasiswa membuka topik, mulai dengan satu gagasan dalam bahasa sehari-hari
 
 Uji ketepatan kunci secara independen dari pembulatan pada dokumen. Contoh pemeriksaan: nilai sejati 12.5 dan taksiran 12.3 memberi galat mutlak 0.2 dan galat relatif mutlak 1.6%. Uji alur konsep, contoh, latihan, ganti set, kembali ke jawaban lama, pencarian UTS/UAS, dan workbook kedua periode.
 
+Lembar kerja meniru Excel: sel atau rentang terpilih punya pegangan di pojok kanan bawah. Saat ditarik ke arah mana pun, sel tujuan menampilkan pratinjau rumus yang sudah bergeser (referensi relatif berubah, $B$6 tetap) dan hasilnya langsung dihitung ulang saat dilepas. Sel data soal dilindungi. Dukung seret untuk memilih rentang, Shift+klik, Shift+panah, Ctrl+D, Ctrl+R, dan klik dua kali pegangan untuk mengisi sampai sel latihan terakhir.
+
 Ekspor lembar aktif sebagai XLSX dengan rumus yang tetap dapat diedit. Verifikasi perubahan sel menghitung ulang dependensi, referensi absolut tetap saat rumus disalin, kesalahan formula bisa diperbaiki, dan tiga titik (1,2), (2,5), (4,11) menghasilkan f(3)=8 dan f'(3)=3. Uji file ekspor serta laporkan batas verifikasi.
 ```
 

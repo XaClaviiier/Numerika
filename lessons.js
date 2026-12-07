@@ -5,8 +5,8 @@ const lessons = (() => {
     list.push({id,title,group,week,task,concept,base,answers,plot,source,rows:Math.max(rows.length+1,...Object.keys(answers).map(r=>+r.slice(1)))});
   }
   const inter='Interpolasi', integ='Integral numerik', deriv='Turunan numerik',sys='Sistem nonlinier';
-  function gregory(back){
-    const a={},rows=[[90,30],[100,41],[110,49],[120,55],[130,68],[],['Target x',121],['h'],['s'],['f(121)']];
+  function gregory(back,tes){
+    const target=tes?tes.target:121,a={},rows=tes?[...tes.points,[],['Target x',target],['h'],['s'],['f('+target+')']]:[[90,30],[100,41],[110,49],[120,55],[130,68],[],['Target x',121],['h'],['s'],['f(121)']];
     for(let j=2;j<=5;j++)for(let i=2;i<=6;i++){
       if(back?i<j+1:i>7-j)continue;
       const p=GridMath.cols[j-1];a[GridMath.cols[j]+i]=back?'='+p+i+'-'+p+(i-1):'='+p+(i+1)+'-'+p+i;
@@ -14,10 +14,23 @@ const lessons = (() => {
     const r=back?6:2,sign=back?'+':'-';
     a.B9='=A3-A2';a.B10='=(B8-A'+r+')/B9';
     a.B11='=B'+r+'+B10*C'+r+'+B10*(B10'+sign+'1)*D'+r+'/2+B10*(B10'+sign+'1)*(B10'+sign+'2)*E'+r+'/6+B10*(B10'+sign+'1)*(B10'+sign+'2)*(B10'+sign+'3)*F'+r+'/24';
-    add('greg-'+(back?'back':'forward'),'Newton–Gregory '+(back?'mundur':'maju'),inter,9,'Taksir f(121) dari lima titik. Susun tabel beda sampai orde empat, lalu hitung h, s, dan nilai interpolasi.',
-      'Jarak x seragam. Kurangkan dua nilai bertetangga, lalu ulangi pada kolom berikutnya. '+(back?'Mulai polinom dari baris terakhir. Gunakan s=(x−xₙ)/h dengan faktor s, s+1, s+2.':'Mulai polinom dari baris pertama. Gunakan s=(x−x₀)/h dengan faktor s, s−1, s−2.'),['x','f(x)','Beda 1','Beda 2','Beda 3','Beda 4'],rows,a,{x:'A',y:'B',from:2,to:6,kind:'inter',target:'B8',result:'B11'},'Week 9 · Kuis interpolasi');
+    add(tes?'greg-tes6-'+(back?'mundur':'maju'):'greg-'+(back?'back':'forward'),(tes?'Tes 6 · ':'')+'Newton–Gregory '+(back?'mundur':'maju'),inter,tes?9:9,tes?'Perkirakan y('+target+') dari lima titik di tabel dengan Newton–Gregory '+(back?'mundur':'maju')+'. Lengkapi tabel beda, lalu isi h, s, dan hasil interpolasi.':'Taksir f(121) dari lima titik. Susun tabel beda sampai orde empat, lalu hitung h, s, dan nilai interpolasi.',
+      'Jarak x seragam. Kurangkan dua nilai bertetangga, lalu ulangi pada kolom berikutnya. '+(back?'Mulai polinom dari baris terakhir. Gunakan s=(x−xₙ)/h dengan faktor s, s+1, s+2.':'Mulai polinom dari baris pertama. Gunakan s=(x−x₀)/h dengan faktor s, s−1, s−2.'),['x','f(x)','Beda 1','Beda 2','Beda 3','Beda 4'],rows,a,{x:'A',y:'B',from:2,to:6,kind:'inter',target:'B8',result:'B11'},tes?'Week 9 · Tes 6 no. 1':'Week 9 · Kuis interpolasi');
   }
   gregory(true);gregory(false);
+  const tes6=[[-1,-0.63212],[-0.75,-0.27763],[-0.5,0.10653],[-0.25,0.5288],[0,1]];
+  gregory(false,{points:tes6,target:-0.8});gregory(true,{points:tes6,target:-0.8});
+  (()=>{ // Tes 6 no. 2: Lagrange lima titik
+    const ans={},refs=[2,3,4,5,6];
+    for(const i of refs){
+      const others=refs.filter(n=>n!==i);
+      ans['C'+i]='='+others.map(j=>'($B$8-A'+j+')').join('*')+'/('+others.map(j=>'(A'+i+'-A'+j+')').join('*')+')';
+      ans['D'+i]='=B'+i+'*C'+i;
+    }ans.B9='=SUM(D2:D6)';
+    add('lag-tes6','Tes 6 · Lagrange lima titik',inter,10,'Hitung pendekatan f(-0.8) dengan metode Lagrange. Isi bobot Lᵢ tiap titik, kalikan dengan f(xᵢ), lalu jumlahkan.',
+      'Lima titik memakai polinom derajat empat. Setiap Lᵢ adalah hasil kali empat faktor (x−xⱼ)/(xᵢ−xⱼ). Kunci target dengan $B$8 agar tetap saat disalin ke bawah. Ingat bahwa seluruh Lᵢ berjumlah satu.',
+      ['x','f(x)','Lᵢ','Kontribusi'],[...tes6,[],['Target x',-0.8],['f(-0.8)']],ans,{x:'A',y:'B',from:2,to:6,kind:'inter',target:'B8',result:'B9'},'Week 10 · Tes 6 no. 2');
+  })();
   function lagrange(d){
     const ans={};
     for(let i=2;i<=4;i++){
@@ -43,7 +56,7 @@ const lessons = (() => {
     const a={};for(let i=2;i<=8;i++){a['B'+i]='=A'+i+'^2*LN(2*A'+i+')';a['D'+i]='=B'+i+'*C'+i;}
     a.B10='=A3-A2';a.B11='='+ (trap?'B10/2':third?'B10/3':'3*B10/8')+'*SUM(D2:D8)';a.B13='=ABS((B12-B11)/B12)*100';
     add(trap?'trap':third?'s13':'s38',method,integ,'13–14','Aproksimasi integral x² ln(2x) pada [1,4] dengan enam segmen. Hitung nilai fungsi, kontribusi berbobot, integral, dan galat relatif (%).',
-      (trap?'Hubungkan tiap dua titik dengan garis dan jumlahkan luas trapesium. Faktor akhirnya h/2.':third?'Pasangkan dua segmen untuk interpolasi kuadratik. Jumlah segmen harus genap. Faktor akhirnya h/3.':'Kelompokkan tiga segmen untuk interpolasi kubik. Jumlah segmen harus kelipatan tiga. Faktor akhirnya 3h/8.')+' Jika h berubah, pisahkan bagian yang seragam sebelum menjumlahkan.', ['x','f(x)','Bobot','Bobot × f'],rows,a,{x:'A',y:'B',from:2,to:8,kind:'area'},'Week 13–14 · Kuis integral komposit');
+      (trap?'Hubungkan tiap dua titik dengan garis dan jumlahkan luas trapesium. Faktor akhirnya h/2.':third?'Pasangkan dua segmen untuk interpolasi kuadratik. Jumlah segmen harus genap. Faktor akhirnya h/3.':'Kelompokkan tiga segmen untuk interpolasi kubik. Jumlah segmen harus kelipatan tiga. Faktor akhirnya 3h/8.')+' Jika h berubah, pisahkan bagian yang seragam sebelum menjumlahkan.', ['x','f(x)','Bobot','Bobot × f'],rows,a,{x:'A',y:'B',from:2,to:8,kind:'area'},'Week 13–14 · Tes 7 no. 1 (kuis integral komposit)');
   }
   for(const newton of [false,true]){
     const rows=[[0,2,.25]],a={};
@@ -85,6 +98,6 @@ const lessons = (() => {
   }
   for(const c of ['C','D','E']){mixed[c+'19']='=SUM('+c+'17:'+c+'18)';mixed[c+'20']='=ABS($B$21-'+c+'19)';}
   add('mixed','Integral dua interval',integ,'13–14','Gunakan data x exp(0.1x) dari kuis untuk menghitung integral [1,19]. Bandingkan tiga metode dan cari galat mutlak masing-masing.',
-    'Pada [1,7] ada enam segmen dengan h=1. Pada [7,19] ada enam segmen dengan h=2. Hitung pendekatan tiap bagian dan jumlahkan. Titik x=7 menjadi ujung kedua bagian.', ['x','f(x)'],mixedRows,mixed,{x:'A',y:'B',from:2,to:14,kind:'area'},'Week 13–14 · Kuis integral dari tabel');
+    'Pada [1,7] ada enam segmen dengan h=1. Pada [7,19] ada enam segmen dengan h=2. Hitung pendekatan tiap bagian dan jumlahkan. Titik x=7 menjadi ujung kedua bagian.', ['x','f(x)'],mixedRows,mixed,{x:'A',y:'B',from:2,to:14,kind:'area'},'Week 13–14 · Tes 7 no. 2 (kuis integral dari tabel)');
   return list;
 })();
